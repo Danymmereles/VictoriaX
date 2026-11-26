@@ -11,15 +11,15 @@ const esperarPintado = () =>
 /*
  * Exportar el diagrama (botón Exportar de la barra lateral).
  *   - PNG / JPG: la página que se está viendo (ver imagen.js).
- *   - JSON: todas las páginas, la tabla de variables y el tipo de flecha
- *     (ver json.js).
+ *   - JSON: todas las páginas, la tabla de variables, el tipo de flecha
+ *     y el Análisis Previo (ver json.js).
  * Primero se elige dónde guardar (ver guardarArchivo.js) y después se
  * arma el archivo.
  *
  * Devuelve exportar(formato) → nombre del archivo guardado, o null si el
  * usuario canceló.
  */
-export function useExportar({ canvasRef, pages, activePage, pagesStoreRef, variables, edgeType }) {
+export function useExportar({ canvasRef, pages, activePage, pagesStoreRef, variables, edgeType, analisis = null }) {
     const { getNodes, getEdges, setNodes, setEdges } = useReactFlow();
 
     // Todas las páginas: la activa está en React Flow, las demás guardadas
@@ -66,7 +66,7 @@ export function useExportar({ canvasRef, pages, activePage, pagesStoreRef, varia
 
         const blob =
             formato === "json"
-                ? jsonComoBlob(diagramaComoJson({ paginas: todasLasPaginas(), variables, edgeType }))
+                ? jsonComoBlob(diagramaComoJson({ paginas: todasLasPaginas(), variables, edgeType, analisis }))
                 : await sinSeleccion(() =>
                     imagenDelDiagrama(canvasRef.current.querySelector(".react-flow"), formato)
                 );

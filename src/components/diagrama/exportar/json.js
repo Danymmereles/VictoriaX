@@ -1,14 +1,20 @@
 // ===========================================================================
 // Diagrama completo como JSON. Lógica pura.
 //
-// Todas las páginas (Main y una por variable de datos), la tabla de
-// variables y el tipo de flecha. Los nodos y las flechas quedan en el
+// Todas las páginas (Main, una por variable de datos y una por
+// subrutina), la tabla de variables, el tipo de flecha y, desde el 25/11,
+// el Análisis Previo del que salió el diagrama (para leerlo o usar sus
+// datos fuera de VictoriaX; Importar no lo usa). Los nodos y las flechas quedan en el
 // formato de React Flow (lo que hace falta para volver a cargarlos), sin
 // el estado de la pantalla (selección, tamaños medidos, puntas de flecha).
 //
 // {
 //   formato: "victoriax-diagrama", version: 1, exportado: "<fecha ISO>",
 //   edgeType: "smoothstep",
+//   analisisPrevio: { metodologia, variables: { datos, control, estado,
+//                     resultado }, eventos, eventosFuturos } | null
+//                   tal como lo guarda la página del Análisis Previo
+//                   (null si no había uno cargado)
 //   paginas: [{ id, nombre, tipo, firma?, nodes: [...], edges: [...] }],
 //            tipo: "main" | "fdp" | "subrutina"; firma: calcular(A, B);
 //            parametros: ["A", "B"]
@@ -41,14 +47,17 @@ function elegir(objeto, campos) {
  *   paginas:   [{ id, nombre, nodes, edges }]
  *   variables: tabla de Main
  *   edgeType:  tipo de flecha global
+ *   analisis:  el Análisis Previo cargado (o null)
  *   fecha:     opcional (para los tests)
  */
-export function diagramaComoJson({ paginas, variables, edgeType, fecha = new Date() }) {
+export function diagramaComoJson({ paginas, variables, edgeType, analisis = null, fecha = new Date() }) {
     return {
         formato: FORMATO_JSON,
         version: VERSION_JSON,
         exportado: fecha.toISOString(),
         edgeType,
+        // Una copia: el archivo no comparte objetos con el editor
+        analisisPrevio: analisis ? JSON.parse(JSON.stringify(analisis)) : null,
         paginas: paginas.map((pagina) => ({
             ...elegir(pagina, ["id", "nombre", "tipo", "firma", "parametros"]),
             nodes: pagina.nodes.map((nodo) => elegir(nodo, CAMPOS_NODO)),

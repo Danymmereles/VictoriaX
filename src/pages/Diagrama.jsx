@@ -424,6 +424,7 @@ function Flow({ active = true, onRun, revisionRef }) {
         pagesStoreRef,
         variables: todasLasVariables,
         edgeType,
+        analisis,
     });
 
 

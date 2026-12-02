@@ -102,6 +102,7 @@ export function createAuthService({
   mailService = createMailService(),
   frontendOrigin = "http://localhost:5173",
   now = () => Date.now(),
+  logger = console,
 }) {
   const appOrigin = String(frontendOrigin).split(",")[0].trim().replace(/\/$/, "");
 
@@ -175,7 +176,7 @@ export function createAuthService({
           rol: "ALUMNO",
           password_hash: await hashPassword(password),
           email_verificado: false,
-          estado: "ACTIVO",
+          estado: "NO_ACTIVO",
           fecha_creacion: currentTime,
           fecha_actualizacion: currentTime,
         });
@@ -186,32 +187,27 @@ export function createAuthService({
         throw error;
       }
 
+      const verifyUrl = await createAuthToken(
+        user,
+        "VERIFICACION_EMAIL",
+        VERIFICATION_TTL_MS,
+        "/verify-email",
+        "token",
+      );
+      // Si el correo falla, la cuenta queda guardada como NO_ACTIVO y el
+      // usuario puede pedir el reenvío desde la pantalla de inicio de sesión.
+      let emailEnviado = true;
       try {
-        const verifyUrl = await createAuthToken(
-          user,
-          "VERIFICACION_EMAIL",
-          VERIFICATION_TTL_MS,
-          "/verify-email",
-          "token",
-        );
         await mailService.sendVerificationEmail({
           to: user.email,
           nombre: user.nombre_completo,
           verifyUrl,
         });
       } catch (error) {
-        try {
-          await userRepository.deleteUser(user.id_usuario);
-        } catch (cleanupError) {
-          throw new AggregateError(
-            [error, cleanupError],
-            "No se pudo completar el registro ni revertir la cuenta creada.",
-            { cause: error },
-          );
-        }
-        throw error;
+        emailEnviado = false;
+        logger.error(`[VictoriaX] Registro de ${user.email}: ${error.message}`);
       }
-      return { user: toPublicUser(user), accessToken: null };
+      return { user: toPublicUser(user), accessToken: null, emailEnviado };
     },
 
     async verifyEmail({ token }) {
@@ -244,7 +240,7 @@ export function createAuthService({
       }
 
       const user = await userRepository.findByEmail(email);
-      if (!user || user.email_verificado || user.estado !== "ACTIVO") {
+      if (!user || user.email_verificado || user.estado === "SUSPENDIDO") {
         return { message: genericMessage };
       }
 
@@ -413,6 +409,7 @@ async listUsers(actor, { institucion } = {}) {
         if (email !== current.email) {
           update.email = email;
           update.email_verificado = false;
+          if (current.estado === "ACTIVO") update.estado = "NO_ACTIVO";
           emailChanged = true;
         }
       }
@@ -474,16 +471,15 @@ async listUsers(actor, { institucion } = {}) {
         }
       }
 
-      if (changes.estado !== undefined) {
+      // A NO_ACTIVO no se pasa a mano: es el estado previo a verificar el email.
+      if (changes.estado !== undefined && changes.estado !== current.estado) {
         if (!["ACTIVO", "SUSPENDIDO"].includes(changes.estado)) {
           throw new ValidationError("El estado seleccionado no es válido.");
         }
-        if (changes.estado !== current.estado) {
-          if (!isAdmin) {
-            throw new ForbiddenError("Solo un administrador puede cambiar el estado de una cuenta.");
-          }
-          update.estado = changes.estado;
+        if (!isAdmin) {
+          throw new ForbiddenError("Solo un administrador puede cambiar el estado de una cuenta.");
         }
+        update.estado = changes.estado;
       }
 
       if (Object.keys(update).length === 0) return toPublicUser(current);

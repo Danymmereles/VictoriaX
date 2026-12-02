@@ -37,9 +37,11 @@ export default function Register() {
 
     setLoading(true);
     try {
-      await register({ nombreCompleto, email, password, confirmPassword });
+      const result = await register({ nombreCompleto, email, password, confirmPassword });
       setConfirmationMessage(
-        `La cuenta fue creada. Revisá ${email.trim()} para confirmar tu email y luego iniciá sesión.`,
+        result?.emailEnviado === false
+          ? "La cuenta fue creada, pero no pudimos enviarte el correo de verificación. Cuando intentes iniciar sesión vas a poder pedir que te lo reenviemos."
+          : `La cuenta fue creada. Revisá ${email.trim()} para confirmar tu email y luego iniciá sesión.`,
       );
     } catch (registrationError) {
       setError(registrationError.message || "No se pudo crear la cuenta.");

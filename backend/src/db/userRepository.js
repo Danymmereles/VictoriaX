@@ -106,6 +106,11 @@ export function createUserRepository(db) {
           .update(usuario)
           .set({ email_verificado: true })
           .where(eq(usuario.id_usuario, record.id_usuario));
+        // Al verificar, la cuenta se activa (una suspendida sigue suspendida).
+        await tx
+          .update(usuario)
+          .set({ estado: "ACTIVO" })
+          .where(and(eq(usuario.id_usuario, record.id_usuario), eq(usuario.estado, "NO_ACTIVO")));
         await tx
           .update(tokenAuth)
           .set({ usado_en: now })

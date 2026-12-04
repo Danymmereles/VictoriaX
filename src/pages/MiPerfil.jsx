@@ -7,6 +7,7 @@ import NavBar from "@/components/home/NavBar";
 import Footer from "@/components/home/Footer";
 import PerfilForm from "@/components/perfil/PerfilForm";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/use-toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +22,7 @@ import {
 export default function MiPerfil() {
   const navigate = useNavigate();
   const { usuario, permisos, iniciarSesion, cerrarSesion } = useSesionUsuario();
+  const { toast } = useToast();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [modalEliminarAbierto, setModalEliminarAbierto] = useState(false);
@@ -49,6 +51,7 @@ export default function MiPerfil() {
     try {
       const actualizado = await authClient.updateUser(usuario.id, form);
       iniciarSesion({ ...usuario, ...actualizado });
+      toast({ title: "Perfil guardado" });
     } catch (e) {
       setError(e?.message || "No se pudo guardar el perfil.");
     } finally {

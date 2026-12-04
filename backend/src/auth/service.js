@@ -461,9 +461,9 @@ async listUsers(actor, { institucion } = {}) {
           100,
         );
         if (institucion !== current.institucion) {
-          if (!isAdmin) {
+          if (!esSuperAdmin(actor)) {
             throw new ForbiddenError(
-              "Solo un administrador puede cambiar la institución de un usuario.",
+              "Solo un super administrador puede cambiar la institución de un usuario.",
             );
           }
           update.institucion = institucion;

@@ -8,6 +8,7 @@ import { institucionDeUsuario } from "@/lib/instituciones";
 import NavBar from "@/components/home/NavBar";
 import Footer from "@/components/home/Footer";
 import PerfilForm from "@/components/perfil/PerfilForm";
+import { useToast } from "@/components/ui/use-toast";
 
 const FILTROS_ROL = [
   { value: "TODOS", label: "Todos los roles" },
@@ -26,6 +27,7 @@ function normalizar(texto) {
 
 export default function Participantes() {
   const { usuario, permisos } = useSesionUsuario();
+  const { toast } = useToast();
   const [lista, setLista] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [seleccionado, setSeleccionado] = useState(null);
@@ -104,6 +106,7 @@ export default function Participantes() {
       await authClient.updateUser(seleccionado.id, form);
       await cargar();
       setSeleccionado(null);
+      toast({ title: "Perfil guardado" });
     } catch (saveError) {
       setError(saveError.message || "No se pudo guardar el perfil.");
     } finally {
@@ -152,7 +155,7 @@ export default function Participantes() {
                     usuario={seleccionado}
                     editable={permisos.puedoEditarOtrosPerfiles}
                     rolEditable={permisos.puedoCambiarRol}
-                    institucionEditable={permisos.puedoCambiarRol}
+                    institucionEditable={esSuper}
                     permitirSuperAdmin={permisos.puedoOtorgarSuperAdmin}
                     onSave={guardarOtro}
                     saving={saving}
@@ -240,8 +243,11 @@ export default function Participantes() {
                     <td className="px-5 py-4"><BadgeRol rol={u.rol} /></td>
                     <td className="px-5 py-4 text-muted-foreground">{institucionDeUsuario(u)}</td>
                     <td className="px-5 py-4 text-right">
-                      {/* Un administrador no puede editar a un super administrador. */}
-                      {permisos.puedoEditarOtrosPerfiles &&
+                      {/* Nadie edita su propio perfil desde acá, y un administrador
+                          no puede editar a un super administrador. */}
+                      {u.id === usuario.id ? (
+                        <span className="text-sm text-muted-foreground">Tu perfil</span>
+                      ) : permisos.puedoEditarOtrosPerfiles &&
                       (u.rol !== ROLES.SUPER_ADMINISTRADOR || permisos.puedoOtorgarSuperAdmin) ? (
                         <button
                           onClick={() => setSeleccionado(u)}

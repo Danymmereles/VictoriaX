@@ -420,6 +420,12 @@ test("only admins edit others, roles and institutions", async () => {
   const promoted = await service.updateUser(admin, alumno.id_usuario, { rol: "DOCENTE" });
   assert.equal(promoted.rol, "DOCENTE");
   assert.equal(mailService.updated.at(-1).cambios.Rol, "DOCENTE");
+
+  // La institución solo la cambia el super administrador.
+  await assert.rejects(
+    service.updateUser(admin, alumno.id_usuario, { institucion: "UTN FRRE" }),
+    ForbiddenError,
+  );
 });
 
 test("email changes require reverification and suspension revokes sessions", async () => {
@@ -583,6 +589,10 @@ test("the super admin lists and manages users of every institution", async () =>
   await assert.rejects(service.updateUser(admin, alumno.id_usuario, { rol: "SUPER_ADMINISTRADOR" }), ForbiddenError);
 
   assert.equal((await service.updateUser(sa, frre.id_usuario, { rol: "ADMINISTRADOR" })).rol, "ADMIN");
+  assert.equal(
+    (await service.updateUser(sa, frre.id_usuario, { institucion: "UTN FRBA" })).institucion,
+    "UTN FRBA",
+  );
   assert.equal((await service.updateUser(sa, alumno.id_usuario, { rol: "SUPER_ADMINISTRADOR" })).rol, "SUPER_ADMIN");
   await assert.rejects(service.updateUser(sa, sa.id_usuario, { rol: "ADMINISTRADOR" }), ForbiddenError);
 });

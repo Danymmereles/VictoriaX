@@ -26,7 +26,8 @@ export const usuario = mysqlTable("USUARIO", {
   rol: mysqlEnum("rol", ROLES).notNull().default("ALUMNO"),
   password_hash: varchar("password_hash", { length: 255 }).notNull(),
   email_verificado: boolean("email_verificado").notNull().default(false),
-  estado: mysqlEnum("estado", ["ACTIVO", "SUSPENDIDO"]).notNull().default("ACTIVO"),
+  // NO_ACTIVO: registrado pero sin verificar el email todavía.
+  estado: mysqlEnum("estado", ["ACTIVO", "NO_ACTIVO", "SUSPENDIDO"]).notNull().default("NO_ACTIVO"),
   fecha_creacion: datetime("fecha_creacion", { fsp: 3 }),
   fecha_actualizacion: datetime("fecha_actualizacion", { fsp: 3 }),
 });

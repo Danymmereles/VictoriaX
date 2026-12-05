@@ -77,7 +77,9 @@ function createMemoryRepository() {
       const token = tokens.get(hash);
       if (!token || token.tipo !== "VERIFICACION_EMAIL" || token.usado_en || token.expira_en <= now) return null;
       token.usado_en = now;
-      users.get(token.id_usuario).email_verificado = true;
+      const user = users.get(token.id_usuario);
+      user.email_verificado = true;
+      if (user.estado === "NO_ACTIVO") user.estado = "ACTIVO";
       return token.id_usuario;
     },
     async resetPasswordWithToken(hash, password_hash, now) {
@@ -194,7 +196,8 @@ test("registration validates exact password confirmation and requires one-time e
   assert.equal(result.user.institucion, "UTN FRBA");
   assert.equal(result.user.nombre_completo, "Ada Lovelace");
   assert.equal(result.user.email_verificado, false);
-  assert.equal(result.user.estado, "ACTIVO");
+  assert.equal(result.user.estado, "NO_ACTIVO");
+  assert.equal(result.emailEnviado, true);
   assert.equal(result.user.puedeUsarModoEstudio, true);
   assert.equal("password_hash" in result.user, false);
   assert.equal(result.accessToken, null);
@@ -204,6 +207,7 @@ test("registration validates exact password confirmation and requires one-time e
   assert.match(mailService.verification[0].verifyUrl, /^https:\/\/victoriax\.example\/verify-email\?token=/);
   const rawToken = await verifyLatest(service, mailService);
   assert.equal(repo.users.get(result.user.id_usuario).email_verificado, true);
+  assert.equal(repo.users.get(result.user.id_usuario).estado, "ACTIVO");
   assert.equal([...repo.tokens.keys()].includes(rawToken), false);
   await assert.rejects(service.verifyEmail({ token: rawToken }), ValidationError);
 
@@ -211,6 +215,50 @@ test("registration validates exact password confirmation and requires one-time e
     service.register({ email: "ada@frba.utn.edu.ar", confirmPassword: "Secreta123", password: "Secreta123", nombreCompleto: "Otra" }),
     ConflictError,
   );
+});
+
+test("registration keeps the account as NO_ACTIVO when the verification email fails", async () => {
+  const { repo, service, mailService } = setup();
+  const errors = [];
+  const failing = createAuthService({
+    userRepository: repo,
+    mailService: { ...mailService, async sendVerificationEmail() { throw new Error("SMTP caído"); } },
+    frontendOrigin: "https://victoriax.example",
+    logger: { error: (message) => errors.push(message) },
+  });
+
+  const result = await failing.register({
+    email: "ada@frba.utn.edu.ar", confirmPassword: "Secreta123", password: "Secreta123", nombreCompleto: "Ada",
+  });
+  assert.equal(result.emailEnviado, false);
+  assert.equal(errors.length, 1);
+  const stored = repo.users.get(result.user.id_usuario);
+  assert.equal(stored.estado, "NO_ACTIVO");
+  assert.equal(stored.email_verificado, false);
+  await assert.rejects(
+    service.login({ email: "ada@frba.utn.edu.ar", password: "Secreta123" }),
+    /Verificá tu email/,
+  );
+
+  // Con el correo funcionando, el reenvío permite activar la cuenta.
+  await service.resendVerification({ email: "ada@frba.utn.edu.ar" });
+  assert.equal(mailService.verification.length, 1);
+  await verifyLatest(service, mailService);
+  assert.equal(repo.users.get(result.user.id_usuario).estado, "ACTIVO");
+  const { accessToken } = await service.login({ email: "ada@frba.utn.edu.ar", password: "Secreta123" });
+  assert.ok(accessToken);
+});
+
+test("changing the email deactivates the account until the new address is verified", async () => {
+  const { repo, service, mailService } = setup();
+  const { user } = await registerVerified(service, mailService, {
+    email: "ada@frba.utn.edu.ar", password: "Secreta123", nombreCompleto: "Ada",
+  });
+  const actor = await repo.findById(user.id_usuario);
+  const updated = await service.updateUser(actor, user.id_usuario, { email: "ada2@frba.utn.edu.ar", estado: "ACTIVO" });
+  assert.equal(updated.estado, "NO_ACTIVO");
+  await verifyLatest(service, mailService);
+  assert.equal(repo.users.get(user.id_usuario).estado, "ACTIVO");
 });
 
 test("login allows any valid email, while email verification and credentials remain required", async () => {

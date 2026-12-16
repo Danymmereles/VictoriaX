@@ -82,3 +82,27 @@
     outline-offset: -4px;
     border-radius: 8px;
 }
+
+
+/* Variante compacta (panel derecho: Variables / Análisis Previo).
+   Entra en los 250px de la barra */
+.diagram-tabs--compactas {
+    gap: 2px;
+    padding: 0;
+}
+
+.diagram-tabs--compactas .diagram-tab {
+    gap: 6px;
+    padding: 9px 8px;
+    font-size: 13px;
+}
+
+.diagram-tabs--compactas .diagram-tab svg {
+    width: 14px;
+    height: 14px;
+}
+
+.diagram-tabs--compactas .diagram-tab::after {
+    left: 6px;
+    right: 6px;
+}

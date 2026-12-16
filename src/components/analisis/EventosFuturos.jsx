@@ -9,7 +9,8 @@ const nombresCargados = (lista) => lista.map((x) => x.nombre).filter((n) => n &&
 export default function EventosFuturos({ analisis, onChange, errores = {} }) {
   const { eventosFuturos, metodologia } = analisis;
   const esDeltaT = metodologia === METODOLOGIAS.DELTA_T_CONSTANTE;
-  const opciones = metodologia ? eventosDeclarados(analisis) : [];
+  // Sin repetidos (un evento puede ocupar dos filas de la tabla de eventos)
+  const opciones = metodologia ? [...new Set(eventosDeclarados(analisis))] : [];
 
   // Δt constante: cada sigla liga un comprometido anterior con uno posterior.
   const { anteriores, posteriores } = deltaTDe(analisis.eventos);
@@ -122,4 +123,4 @@ export default function EventosFuturos({ analisis, onChange, errores = {} }) {
       </div>
     </div>
   );
-}
+}

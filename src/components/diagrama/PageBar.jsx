@@ -13,6 +13,8 @@ import "./PageBar.css";
  *
  * Una subrutina que ya ningún nodo llama queda "sin uso"
  * (atenuada) con una × para borrar su pestaña: onDelete.
+ * Lo mismo una fdp que se quitó del Análisis Previo pero
+ * tiene algo dibujado (`retirada`, 15/12).
  * =====================================================
  */
 
@@ -36,6 +38,10 @@ function tituloDe(pagina) {
             : `Subrutina ${pagina.firma}`;
     }
 
+    if (pagina.retirada) {
+        return `${pagina.nombre} ya no está en el Análisis Previo: la pestaña se conserva porque tiene algo dibujado. Podés borrarla con la ×.`;
+    }
+
     return `Variable de datos (función de probabilidad)${pagina.descripcion ? `: ${pagina.descripcion}` : ""}`;
 }
 
@@ -57,7 +63,8 @@ export default function PageBar({ pages, activePage, onSelect, onDelete }) {
                     const active = pagina.id === activePage;
                     const esMain = pagina.id === MAIN_PAGE_ID;
 
-                    const borrable = pagina.sinUso && Boolean(onDelete);
+                    const borrable = (pagina.sinUso || pagina.retirada) && Boolean(onDelete);
+                    const nombreVisible = pagina.firma ?? pagina.nombre;
 
                     const title = [
                         tituloDe(pagina),
@@ -71,7 +78,7 @@ export default function PageBar({ pages, activePage, onSelect, onDelete }) {
                             key={pagina.id}
                             className={[
                                 "page-tab-group",
-                                pagina.sinUso && "is-unused",
+                                (pagina.sinUso || pagina.retirada) && "is-unused",
                             ]
                                 .filter(Boolean)
                                 .join(" ")}
@@ -93,7 +100,7 @@ export default function PageBar({ pages, activePage, onSelect, onDelete }) {
                             >
                                 {esMain ? <MainIcon /> : <FunctionIcon tipo={pagina.tipo} />}
 
-                                <span className="page-tab-name">{pagina.firma ?? pagina.nombre}</span>
+                                <span className="page-tab-name">{nombreVisible}</span>
 
                                 {pagina.duplicada && (
                                     <span className="page-tab-warning" aria-hidden="true">
@@ -107,8 +114,8 @@ export default function PageBar({ pages, activePage, onSelect, onDelete }) {
                                     type="button"
                                     className="page-tab-delete"
                                     onClick={() => onDelete(pagina.id)}
-                                    aria-label={`Borrar la pestaña ${pagina.firma}`}
-                                    title={`Borrar la pestaña ${pagina.firma} (sin uso)`}
+                                    aria-label={`Borrar la pestaña ${nombreVisible}`}
+                                    title={`Borrar la pestaña ${nombreVisible} (${pagina.retirada ? "ya no está en el Análisis Previo" : "sin uso"})`}
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true">
                                         <path d="M7 7 L17 17" />

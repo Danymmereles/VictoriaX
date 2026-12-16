@@ -14,7 +14,8 @@ import "./VariablesPanel.css";
 
 /*
  * =====================================================
- * PANEL DE VARIABLES (barra lateral derecha)
+ * PANEL DE VARIABLES (barra lateral derecha, pestaña
+ * Variables de panelDerecho/PanelDerecho.jsx)
  * -----------------------------------------------------
  * Tabla editable: Variable | Valor inicial.
  * La última fila siempre está vacía: al escribir en
@@ -85,7 +86,7 @@ export default function VariablesPanel({
     const draft = { id: draftId, nombre: "", valorInicial: "", isDraft: true };
 
     return (
-        <aside className="variables-panel" aria-label="Variables">
+        <div className="variables-panel">
             <div className="variables-table-wrapper">
                 <table className="variables-table">
                     <thead>
@@ -193,7 +194,7 @@ export default function VariablesPanel({
                     </tbody>
                 </table>
             </div>
-        </aside>
+        </div>
     );
 }
 

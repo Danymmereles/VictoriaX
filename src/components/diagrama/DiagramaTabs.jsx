@@ -1,8 +1,13 @@
 import "./DiagramaTabs.css";
 
 /*
- * Pestañas de la página del diagrama.
+ * Pestañas de la página del diagrama (Diagrama / Ejecución).
  * Agregar una vista nueva = sumar una entrada a VISTAS.
+ *
+ * El mismo componente sirve para otras pestañas (15/12: Variables /
+ * Análisis Previo del panel derecho): se le pasan `tabs`
+ * ([{ id, label, icon }]), `label` (para lectores de pantalla),
+ * `idPrefix` (ids únicos) y, si hacen falta más chicas, `compactas`.
  */
 export const VISTAS = {
     editor: "editor",
@@ -32,23 +37,36 @@ const TABS = [
     },
 ];
 
-export const tabId = (vista) => `diagrama-tab-${vista}`;
-export const panelId = (vista) => `diagrama-panel-${vista}`;
+const PREFIJO = "diagrama";
 
-export default function DiagramaTabs({ value, onChange }) {
+export const tabId = (vista, prefijo = PREFIJO) => `${prefijo}-tab-${vista}`;
+export const panelId = (vista, prefijo = PREFIJO) => `${prefijo}-panel-${vista}`;
+
+export default function DiagramaTabs({
+    value,
+    onChange,
+    tabs = TABS,
+    label = "Vistas del diagrama",
+    idPrefix = PREFIJO,
+    compactas = false,
+}) {
     return (
-        <div className="diagram-tabs" role="tablist" aria-label="Vistas del diagrama">
-            {TABS.map((tab) => {
+        <div
+            className={`diagram-tabs ${compactas ? "diagram-tabs--compactas" : ""}`}
+            role="tablist"
+            aria-label={label}
+        >
+            {tabs.map((tab) => {
                 const active = value === tab.id;
 
                 return (
                     <button
                         key={tab.id}
-                        id={tabId(tab.id)}
+                        id={tabId(tab.id, idPrefix)}
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        aria-controls={panelId(tab.id)}
+                        aria-controls={panelId(tab.id, idPrefix)}
                         tabIndex={active ? 0 : -1}
                         className={`diagram-tab ${active ? "is-active" : ""}`}
                         onClick={() => onChange(tab.id)}

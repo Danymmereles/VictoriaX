@@ -100,6 +100,9 @@ export function derivarPaginas(funciones, subrutinas = [], enUso = null) {
             nombre: String(f.nombre ?? "").trim(),
             descripcion: f.descripcion || "",
             tipo: "fdp",
+            // Ya no está en el Análisis Previo, pero su pestaña tiene algo
+            // dibujado: se conserva (ver cambiosDelAnalisis.js)
+            ...(f.retirada && { retirada: true }),
         })),
         ...subrutinas.map((s) => ({
             id: s.id,
@@ -276,4 +279,4 @@ export function mensajeDuplicada(pagina) {
     return mismoNombre(pagina.nombre, MAIN_PAGE_NAME)
         ? `"${MAIN_PAGE_NAME}" está reservado para el algoritmo principal: renombrá la variable en el Análisis Previo.`
         : `Hay más de una variable de datos llamada "${pagina.nombre}".`;
-}
+}

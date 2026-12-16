@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useTheme from "../hooks/useTheme";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { cargarAnalisis, guardarAnalisis } from "@/lib/analisisPrevioStorage";
 
 import {
     ReactFlow,
@@ -19,7 +18,10 @@ import {
 import "@xyflow/react/dist/style.css";
 
 import Sidebar from "../components/diagrama/Sidebar.jsx";
-import VariablesPanel from "../components/diagrama/VariablesPanel.jsx";
+import PanelDerecho from "../components/diagrama/panelDerecho/PanelDerecho.jsx";
+import { useAnalisisDelDiagrama } from "../components/diagrama/useAnalisisDelDiagrama.js";
+import { actualizarTablaConAnalisis, fdpQueSeConservan } from "../components/diagrama/cambiosDelAnalisis.js";
+import { analisisVacio } from "@/lib/analisisPrevio";
 import EdgeMarkers, { withEdgeMarkers } from "../components/diagrama/EdgeMarkers.jsx";
 import DiagramaTabs, {
     VISTAS,
@@ -158,16 +160,29 @@ const preventContextMenu = (event) => {
  */
 function Flow({ active = true, onRun, revisionRef }) {
 
-    // Análisis Previo (se guarda en cada cambio, por eso está
-    // al día al "Pasar a Diagramar"). Importar lo puede reemplazar por
-    // el que trae el archivo (15/12).
-    const [analisis, setAnalisis] = useState(cargarAnalisis);
+    // Análisis Previo (el Modo Libre lo guarda en cada cambio, por eso
+    // está al día al "Pasar a Diagramar"). Desde el 15/12 también se
+    // edita en el panel derecho y lo puede reemplazar Importar; se guarda
+    // en el navegador y, con sesión, en la cuenta.
+    const { analisis, setAnalisis, errorGuardado } = useAnalisisDelDiagrama();
 
     // Variables de datos = funciones de probabilidad: cada una
     // tiene su página (no van en la tabla de valores iniciales)
-    const funciones = useMemo(
+    const funcionesDelAnalisis = useMemo(
         () => funcionesDeDatos(analisis),
         [analisis]
+    );
+
+    // fdp que se quitaron del Análisis Previo pero cuya pestaña tiene
+    // algo dibujado: la pestaña se conserva (ver cambiosDelAnalisis.js)
+    const [retiradas, setRetiradas] = useState([]);
+
+    const funciones = useMemo(
+        () => [
+            ...funcionesDelAnalisis,
+            ...retiradas.filter((r) => !funcionesDelAnalisis.some((f) => f.id === r.id)),
+        ],
+        [funcionesDelAnalisis, retiradas]
     );
 
     const nombresDeFunciones = useMemo(
@@ -490,13 +505,14 @@ function Flow({ active = true, onRun, revisionRef }) {
     );
 
 
-    // Borrar la pestaña de una subrutina que ya no se usa (botón de la
-    // barra de páginas). Si tiene algo dibujado, se pide confirmación.
-    const borrarSubrutina = useCallback(
+    // Borrar la pestaña de una subrutina que ya no se usa, o la de una
+    // fdp que se quitó del Análisis Previo (botón de la barra de
+    // páginas). Si tiene algo dibujado, se pide confirmación.
+    const borrarPestana = useCallback(
         (pageId) => {
             const pagina = pages.find((p) => p.id === pageId);
 
-            if (pagina?.tipo !== "subrutina") {
+            if (pagina?.tipo !== "subrutina" && !pagina?.retirada) {
                 return;
             }
 
@@ -509,7 +525,7 @@ function Flow({ active = true, onRun, revisionRef }) {
                 contenido &&
                 tieneContenido(contenido) &&
                 !window.confirm(
-                    `¿Borrar la pestaña "${pagina.firma}"? Se pierde lo que dibujaste en ella.`
+                    `¿Borrar la pestaña "${pagina.firma ?? pagina.nombre}"? Se pierde lo que dibujaste en ella.`
                 )
             ) {
                 return;
@@ -521,9 +537,55 @@ function Flow({ active = true, onRun, revisionRef }) {
 
             delete pagesStoreRef.current[pageId];
             setSubrutinas((actuales) => actuales.filter((s) => s.id !== pageId));
+            setRetiradas((actuales) => actuales.filter((r) => r.id !== pageId));
             setStoreVersion((v) => v + 1);
         },
         [pages, activePage, getNodes, getEdges, switchPage]
+    );
+
+
+    // Editar el Análisis Previo desde el panel derecho (15/12). No toca
+    // nodos ni flechas: la tabla suma lo nuevo (y lo que se quitó queda
+    // como propio) y las fdp quitadas conservan su pestaña si tienen algo
+    // dibujado. Ver cambiosDelAnalisis.js.
+    // `cambio` es el análisis nuevo o una función (como un setState).
+    const analisisRef = useRef(analisis);
+    analisisRef.current = analisis;
+
+    const editarAnalisis = useCallback(
+        (cambio) => {
+            const anterior = analisisRef.current ?? analisisVacio();
+            const nuevo = typeof cambio === "function" ? cambio(anterior) : cambio;
+
+            if (nuevo === analisisRef.current) {
+                return;
+            }
+
+            analisisRef.current = nuevo;
+
+            const conservadas = fdpQueSeConservan({
+                antes: funcionesDeDatos(anterior),
+                despues: funcionesDeDatos(nuevo),
+                tieneContenidoDe: (pageId) => {
+                    const contenido =
+                        pageId === activePage
+                            ? { nodes: getNodes(), edges: getEdges() }
+                            : pagesStoreRef.current[pageId];
+                    return Boolean(contenido) && tieneContenido(contenido);
+                },
+            });
+
+            if (conservadas.length > 0) {
+                setRetiradas((actuales) => [
+                    ...actuales.filter((r) => !conservadas.some((c) => c.id === r.id)),
+                    ...conservadas,
+                ]);
+            }
+
+            setAnalisis(nuevo);
+            setVariables((tabla) => actualizarTablaConAnalisis(tabla, nuevo));
+        },
+        [activePage, getNodes, getEdges, setAnalisis]
     );
 
 
@@ -569,7 +631,7 @@ function Flow({ active = true, onRun, revisionRef }) {
             const cambiaAnalisis = elegido !== analisis;
 
             const leido = leerDiagrama(texto, {
-                funciones: cambiaAnalisis ? funcionesDeDatos(elegido) : funciones,
+                funciones: cambiaAnalisis ? funcionesDeDatos(elegido) : funcionesDelAnalisis,
                 tiposDeFlecha: EDGE_TYPES.map((t) => t.type),
             });
 
@@ -594,9 +656,9 @@ function Flow({ active = true, onRun, revisionRef }) {
             // (con el valor inicial del archivo)
             const { variables: nuevasVariables, fuera } = tablaDelArchivo(tabla, elegido);
 
+            // Se guarda solo (useAnalisisDelDiagrama)
             if (cambiaAnalisis) {
                 setAnalisis(elegido);
-                guardarAnalisis(elegido);
                 avisos.unshift("Se cargó el Análisis Previo del archivo.");
             }
 
@@ -618,6 +680,8 @@ function Flow({ active = true, onRun, revisionRef }) {
             setSubrutinas(
                 importadas.map(({ id, nombre, parametros }) => ({ id, nombre, parametros }))
             );
+            // Las pestañas conservadas eran del diagrama anterior
+            setRetiradas([]);
             setVariables(nuevasVariables);
             setEdgeType(tipo);
 
@@ -635,7 +699,7 @@ function Flow({ active = true, onRun, revisionRef }) {
         },
         // hasDiagram cambia en cada render: se lee el de este render
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [funciones, analisis, hasDiagram, history, setNodes, setEdges, setViewport]
+        [funcionesDelAnalisis, analisis, hasDiagram, history, setNodes, setEdges, setViewport]
     );
 
 
@@ -881,18 +945,23 @@ function Flow({ active = true, onRun, revisionRef }) {
                         pages={pages}
                         activePage={activePage}
                         onSelect={switchPage}
-                        onDelete={borrarSubrutina}
+                        onDelete={borrarPestana}
                     />
 
                 </div>
 
-                {/* Barra lateral derecha: variables */}
-                <VariablesPanel
-                    variables={variables}
-                    onChange={setVariables}
-                    reservedNames={nombresDeFunciones}
-                    subroutineNames={nombresDeSubrutinas}
-                    randoms={filasRandom}
+                {/* Barra lateral derecha: variables y Análisis Previo */}
+                <PanelDerecho
+                    variablesProps={{
+                        variables,
+                        onChange: setVariables,
+                        reservedNames: nombresDeFunciones,
+                        subroutineNames: nombresDeSubrutinas,
+                        randoms: filasRandom,
+                    }}
+                    analisis={analisis}
+                    onAnalisisChange={editarAnalisis}
+                    errorGuardado={errorGuardado}
                 />
 
             </div>

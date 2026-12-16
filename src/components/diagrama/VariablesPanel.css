@@ -3,20 +3,16 @@
    Colores desde DiagramaTheme.css
    ===================================================== */
 
+/* El ancho, el fondo y el borde son del panel derecho
+   (panelDerecho/PanelDerecho.css) */
 .variables-panel {
-    width: 250px;
-    height: 100%;
-    flex-shrink: 0;
+    flex: 1;
+    min-height: 0;
 
-    padding: 20px 16px;
+    padding: 16px;
 
     display: flex;
     flex-direction: column;
-
-    background: var(--dg-sidebar-bg);
-    border-left: 1px solid var(--dg-sidebar-border);
-
-    transition: background-color 0.2s, border-color 0.2s;
 
     box-sizing: border-box;
 }

@@ -20,7 +20,9 @@ export default function TablaEventosEaE({ filas, onChange, controlVars, filasCon
     onChange([...filas, nuevoEventoEaE()]);
   }
 
-  const declarados = filas.map((f) => f.evento?.nombre).filter((n) => n && n.trim());
+  // Sin repetidos: un evento puede ocupar dos filas (p. ej. con dos eventos
+  // futuros condicionados) y no debe aparecer dos veces en las opciones
+  const declarados = [...new Set(filas.map((f) => f.evento?.nombre).filter((n) => n && n.trim()))];
   // En las columnas de futuro el nombre se muestra acortado (10 caracteres + ...)
   const acortar = (n) => (n.length > 10 ? `${n.slice(0, 10)}...` : n);
 
@@ -123,4 +125,4 @@ export default function TablaEventosEaE({ filas, onChange, controlVars, filasCon
       />
     </div>
   );
-}
+}

@@ -1,11 +1,14 @@
 // ===========================================================================
-// Elementos de la barra lateral. Cada uno crea un tipo de nodo; los dos
-// Conectores crean el mismo tipo con el punto de conexión de un lado o
-// del otro (el lado no se cambia después: el doble clic edita la etiqueta).
+// Elementos de la barra lateral. Cada uno crea un tipo de nodo.
 //
-// Función Generada (22/11) no se arrastra: al hacer clic abre un menú con
-// sus tres tipos (fdp, Subrutina y Random), y lo que se arrastra es la
-// opción del menú (ver FuncionGeneradaMenu.jsx).
+// Algunos son grupos (tienen `opciones`): no se arrastran; al hacer clic
+// abren un menú con sus variantes, y lo que se arrastra es la opción del
+// menú (ver MenuDeFiguras.jsx).
+//   - Función Generada (22/11): fdp, Subrutina y Random.
+//   - Conector (15/12): punto de conexión a la izquierda o a la derecha.
+//     Las dos opciones crean el mismo tipo de nodo; solo cambia
+//     data.handleSide, que no se cambia después (el doble clic edita la
+//     etiqueta).
 // ===========================================================================
 
 import { FUNCION_GENERADA, NODE_NAMES } from "./nodeNames";
@@ -34,6 +37,26 @@ export const OPCIONES_FUNCION_GENERADA = [
     },
 ].map(conDefectos);
 
+// Opciones del menú de Conector, en orden
+export const OPCIONES_CONECTOR = [
+    {
+        id: "connector-left",
+        type: "connector",
+        data: { handleSide: "left" },
+        label: "Izquierda",
+        detalle: "Punto a la izquierda",
+        ayuda: "Conector con el punto de conexión del lado izquierdo. Dos conectores con la misma etiqueta quedan vinculados.",
+    },
+    {
+        id: "connector-right",
+        type: "connector",
+        data: { handleSide: "right" },
+        label: "Derecha",
+        detalle: "Punto a la derecha",
+        ayuda: "Conector con el punto de conexión del lado derecho. Dos conectores con la misma etiqueta quedan vinculados.",
+    },
+].map(conDefectos);
+
 // En orden (el Contexto no: es fijo en Main)
 export const SIDEBAR_ITEMS = [
     { id: "input", type: "input" },
@@ -44,15 +67,26 @@ export const SIDEBAR_ITEMS = [
     { id: "document", type: "document" },
     // Entrada / Salida: eliminada el 23/11 (no tiene comportamiento). La
     // figura sigue existiendo para los diagramas viejos (ver armarPrograma)
-    { id: "funcion-generada", type: "preparation", label: FUNCION_GENERADA, opciones: OPCIONES_FUNCION_GENERADA },
-    { id: "connector-left", type: "connector", data: { handleSide: "left" }, label: "Conector (punto a la izquierda)" },
-    { id: "connector-right", type: "connector", data: { handleSide: "right" }, label: "Conector (punto a la derecha)" },
+    {
+        id: "funcion-generada",
+        type: "preparation",
+        label: FUNCION_GENERADA,
+        opciones: OPCIONES_FUNCION_GENERADA,
+        eleccion: "fdp, Subrutina o Random",
+    },
+    {
+        id: "conector",
+        type: "connector",
+        opciones: OPCIONES_CONECTOR,
+        eleccion: "el punto a la izquierda o a la derecha",
+    },
     { id: "end", type: "end" },
 ].map(conDefectos);
 
-// Elemento que se está arrastrando (ver DnDContext), o null. El botón de
-// Función Generada no se arrastra: se arrastran sus opciones.
+// Todo lo que se puede arrastrar: los elementos sueltos y las opciones de
+// los grupos (los grupos en sí no se arrastran)
+const ARRASTRABLES = SIDEBAR_ITEMS.flatMap((item) => item.opciones ?? [item]);
+
+// Elemento que se está arrastrando (ver DnDContext), o null
 export const itemDeBarra = (id) =>
-    [...SIDEBAR_ITEMS, ...OPCIONES_FUNCION_GENERADA].find(
-        (item) => item.id === id && !item.opciones
-    ) ?? null;
+    ARRASTRABLES.find((item) => item.id === id) ?? null;

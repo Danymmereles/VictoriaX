@@ -248,7 +248,8 @@
 }
 
 .sidebar-items {
-    /* Referencia del menú de Función Generada (se abre encima) */
+    /* Referencia de los menús de grupo (Función Generada,
+       Conector): se abren encima de las figuras */
     position: relative;
 
     margin-top: 4px;
@@ -333,10 +334,11 @@
     pointer-events: none;
 }
 
+/* --radio-conector: radio del círculo (ver FiguraDeBarra.jsx) */
 .sidebar-preview-handle--left {
-    left: calc(50% - 17px);
+    left: calc(50% - var(--radio-conector, 17px));
 }
 
 .sidebar-preview-handle--right {
-    left: calc(50% + 17px);
+    left: calc(50% + var(--radio-conector, 17px));
 }

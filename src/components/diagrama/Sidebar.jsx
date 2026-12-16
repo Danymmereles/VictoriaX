@@ -1,40 +1,26 @@
 import { useDnD } from "./DnDContext";
-import { FlowShape } from "./shapes";
 import EdgeTypeSelector from "./EdgeTypeSelector";
 import HistoryControls from "./HistoryControls";
 import { SIDEBAR_ITEMS } from "./sidebarItems";
 import BackToAnalysisLink from "./BackToAnalysisLink";
 import ImportarBoton from "./importar/ImportarBoton";
-import FuncionGeneradaMenu from "./FuncionGeneradaMenu";
+import FiguraDeBarra from "./FiguraDeBarra";
+import MenuDeFiguras from "./MenuDeFiguras";
 import ExportMenu from "./exportar/ExportMenu";
 import "./Sidebar.css";
 
-// Tamaño (px) de cada figura en la barra lateral
-const PREVIEW_SIZES = {
-    input: [35, 35],
-    process: [35, 35],
-    decision: [38, 38],
-    for: [36, 36],
-    document: [46, 34],
-    preparation: [46, 34],
-    subroutine: [46, 34],
-    random: [46, 34],
-    connector: [34, 34],
-    end: [44, 30],
-};
-
 function SidebarItem({ item }) {
-    const { id, type, label, data } = item;
+    const { id, label } = item;
     const [, setType] = useDnD();
-    const [width, height] = PREVIEW_SIZES[type];
 
-    // Función Generada: abre un menú con sus tipos (no se arrastra)
+    // Grupos (Función Generada, Conector): abren un menú con sus
+    // opciones y no se arrastran
     if (item.opciones) {
-        return <FuncionGeneradaMenu item={item} previewSize={[width, height]} />;
+        return <MenuDeFiguras item={item} />;
     }
 
     const onDragStart = (event) => {
-        // Se arrastra el elemento (p. ej. "connector-left"), no solo el tipo
+        // Se arrastra el elemento (p. ej. "for"), no solo el tipo
         setType(id);
         event.dataTransfer.effectAllowed = "move";
     };
@@ -47,20 +33,7 @@ function SidebarItem({ item }) {
             title={label}
             aria-label={label}
         >
-            <div className="sidebar-preview">
-                <FlowShape type={type} width={width} height={height} />
-
-                {type === "connector" && (
-                    <>
-                        <span className="sidebar-preview-letter">A</span>
-                        {/* Punto de conexión del lado que corresponde */}
-                        <span
-                            className={`sidebar-preview-handle sidebar-preview-handle--${data.handleSide}`}
-                            aria-hidden="true"
-                        />
-                    </>
-                )}
-            </div>
+            <FiguraDeBarra item={item} />
         </div>
     );
 }
@@ -106,4 +79,4 @@ export default function Sidebar({ edgeType, onEdgeTypeChange, onRun, onExport, o
             </div>
         </aside>
     );
-}
+}

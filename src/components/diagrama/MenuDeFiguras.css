@@ -1,0 +1,126 @@
+/* =====================================================
+   MENÚ DE FIGURAS (barra lateral)
+   Botón de un grupo (Función Generada, Conector) y menú
+   con sus opciones. Mismo estilo que el menú de
+   Exportar; se abre encima de las figuras de la barra
+   (hacia abajo o, si no entra, hacia arriba).
+   ===================================================== */
+
+/* El botón se ve como las demás figuras (.sidebar-item) */
+.sidebar-item.mf-trigger {
+    position: relative;
+    width: 100%;
+
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.sidebar-item.mf-trigger[aria-expanded="true"] {
+    border-color: var(--dg-accent);
+    background: var(--dg-icon-active-bg);
+}
+
+.mf-trigger:focus-visible {
+    outline: 2px solid var(--dg-accent);
+    outline-offset: 1px;
+}
+
+/* Flechita: abre un menú */
+.mf-trigger__caret {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+
+    width: 12px;
+    height: 12px;
+
+    fill: none;
+    stroke: var(--dg-icon);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    transition: transform 0.2s;
+}
+
+.mf-trigger[aria-expanded="true"] .mf-trigger__caret {
+    transform: rotate(180deg);
+}
+
+/* Menú: a lo ancho de la grilla de figuras */
+.mf-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 10;
+
+    display: grid;
+    gap: 2px;
+    padding: 4px;
+
+    background: var(--dg-item-bg);
+    border: 1px solid var(--dg-item-border);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.mf-menu__title {
+    margin: 4px 8px 2px;
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--dg-icon);
+    opacity: 0.8;
+}
+
+.mf-menu__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 6px 8px;
+
+    border-radius: 6px;
+
+    color: var(--dg-icon);
+    cursor: grab;
+    user-select: none;
+
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.mf-menu__option:hover {
+    background: var(--dg-icon-active-bg);
+    color: var(--dg-icon-active);
+}
+
+.mf-menu__option:active {
+    cursor: grabbing;
+}
+
+/* Figura de la opción: también es la imagen al arrastrar.
+   Ancho fijo para que los textos queden alineados */
+.mf-menu__preview {
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 38px;
+}
+
+.mf-menu__text {
+    display: grid;
+    min-width: 0;
+}
+
+.mf-menu__name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mf-menu__detail {
+    font-size: 11.5px;
+    white-space: nowrap;
+    opacity: 0.8;
+}

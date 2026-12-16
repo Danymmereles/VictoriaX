@@ -1,0 +1,3015 @@
+{
+  "formato": "victoriax-diagrama",
+  "version": 1,
+  "exportado": "2026-12-16T01:00:00.000Z",
+  "edgeType": "smoothstep",
+  "analisisPrevio": {
+    "metodologia": "EVENTO_A_EVENTO",
+    "variables": {
+      "datos": [
+        {
+          "id": "ap_IA",
+          "sigla": "IA",
+          "descripcion": "Intervalo entre animales",
+          "esVector": false,
+          "dimension": null
+        },
+        {
+          "id": "ap_TA",
+          "sigla": "TA",
+          "descripcion": "Tiempo de atención del animal",
+          "esVector": false,
+          "dimension": null
+        }
+      ],
+      "control": [
+        {
+          "id": "ap_N",
+          "sigla": "N",
+          "descripcion": "Especialistas en gatos",
+          "esVector": false,
+          "dimension": null
+        },
+        {
+          "id": "ap_M",
+          "sigla": "M",
+          "descripcion": "Especialistas en perros",
+          "esVector": false,
+          "dimension": null
+        }
+      ],
+      "estado": [
+        {
+          "id": "ap_NG",
+          "sigla": "NG",
+          "descripcion": "Gatos",
+          "esVector": false,
+          "dimension": null
+        },
+        {
+          "id": "ap_NP",
+          "sigla": "NP",
+          "descripcion": "Perros",
+          "esVector": false,
+          "dimension": null
+        }
+      ],
+      "resultado": [
+        {
+          "id": "ap_PGF",
+          "sigla": "PGF",
+          "descripcion": "Porcentaje de gatos que se fueron / ingresaron",
+          "esVector": false,
+          "dimension": null
+        },
+        {
+          "id": "ap_PPF",
+          "sigla": "PPF",
+          "descripcion": "Porcentaje de perros que se fueron / ingresaron",
+          "esVector": false,
+          "dimension": null
+        },
+        {
+          "id": "ap_PTON",
+          "sigla": "PTON",
+          "descripcion": "Porcentaje de tiempo ocioso de cada puesto de gatos",
+          "esVector": true,
+          "dimension": {
+            "tipo": "variable",
+            "variableControl": "N"
+          }
+        },
+        {
+          "id": "ap_PTOM",
+          "sigla": "PTOM",
+          "descripcion": "Porcentaje de tiempo ocioso de cada puesto de perros",
+          "esVector": true,
+          "dimension": {
+            "tipo": "variable",
+            "variableControl": "M"
+          }
+        }
+      ]
+    },
+    "eventos": {
+      "filas": [
+        {
+          "id": "ev_llegada_1",
+          "evento": {
+            "nombre": "llegada",
+            "esVector": false,
+            "dimension": null
+          },
+          "futuroNoCond": "llegada",
+          "futuroCond": "salidaG",
+          "condicion": "NG <= N"
+        },
+        {
+          "id": "ev_llegada_2",
+          "evento": {
+            "nombre": "llegada",
+            "esVector": false,
+            "dimension": null
+          },
+          "futuroNoCond": "",
+          "futuroCond": "salidaP",
+          "condicion": "NP <= M"
+        },
+        {
+          "id": "ev_salidaG",
+          "evento": {
+            "nombre": "salidaG",
+            "esVector": true,
+            "dimension": {
+              "tipo": "variable",
+              "variableControl": "N"
+            }
+          },
+          "futuroNoCond": "",
+          "futuroCond": "salidaG",
+          "condicion": "NG >= N"
+        },
+        {
+          "id": "ev_salidaP",
+          "evento": {
+            "nombre": "salidaP",
+            "esVector": true,
+            "dimension": {
+              "tipo": "variable",
+              "variableControl": "M"
+            }
+          },
+          "futuroNoCond": "",
+          "futuroCond": "salidaP",
+          "condicion": "NP >= M"
+        }
+      ],
+      "propios": [],
+      "anteriores": [],
+      "posteriores": []
+    },
+    "eventosFuturos": [
+      {
+        "id": "ef_TPLL",
+        "sigla": "TPLL",
+        "eventoRef": "llegada"
+      },
+      {
+        "id": "ef_TPSG",
+        "sigla": "TPSG",
+        "eventoRef": "salidaG"
+      },
+      {
+        "id": "ef_TPSP",
+        "sigla": "TPSP",
+        "eventoRef": "salidaP"
+      }
+    ]
+  },
+  "paginas": [
+    {
+      "id": "main",
+      "nombre": "Main",
+      "tipo": "main",
+      "nodes": [
+        {
+          "id": "context-main",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "context",
+            "label": ""
+          }
+        },
+        {
+          "id": "gen-main-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "subroutine",
+            "label": "IN = MenorTPSG()"
+          }
+        },
+        {
+          "id": "gen-main-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 256
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "subroutine",
+            "label": "IM = MenorTPSP()"
+          }
+        },
+        {
+          "id": "gen-main-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 384
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[IN] <= TPSP[IM]"
+          }
+        },
+        {
+          "id": "gen-main-4",
+          "type": "custom",
+          "position": {
+            "x": 1094,
+            "y": 552
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[IN] < TPLL"
+          }
+        },
+        {
+          "id": "gen-main-5",
+          "type": "custom",
+          "position": {
+            "x": 1265,
+            "y": 720
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "T = TPSG[IN]"
+          }
+        },
+        {
+          "id": "gen-main-6",
+          "type": "custom",
+          "position": {
+            "x": 1265,
+            "y": 823
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NG = NG - 1"
+          }
+        },
+        {
+          "id": "gen-main-7",
+          "type": "custom",
+          "position": {
+            "x": 1265,
+            "y": 926
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NG >= N"
+          }
+        },
+        {
+          "id": "gen-main-8",
+          "type": "custom",
+          "position": {
+            "x": 1369,
+            "y": 1094
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "preparation",
+            "label": "TA"
+          }
+        },
+        {
+          "id": "gen-main-9",
+          "type": "custom",
+          "position": {
+            "x": 1369,
+            "y": 1222
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSG[IN] = T + TA"
+          }
+        },
+        {
+          "id": "gen-main-10",
+          "type": "custom",
+          "position": {
+            "x": 1180,
+            "y": 1094
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "ITON[IN] = T"
+          }
+        },
+        {
+          "id": "gen-main-11",
+          "type": "custom",
+          "position": {
+            "x": 1180,
+            "y": 1197
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSG[IN] = HV"
+          }
+        },
+        {
+          "id": "gen-main-12",
+          "type": "custom",
+          "position": {
+            "x": 1265,
+            "y": 1325
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NTG = NTG + 1"
+          }
+        },
+        {
+          "id": "gen-main-13",
+          "type": "custom",
+          "position": {
+            "x": 547,
+            "y": 720
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "T = TPLL"
+          }
+        },
+        {
+          "id": "gen-main-14",
+          "type": "custom",
+          "position": {
+            "x": 547,
+            "y": 823
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "preparation",
+            "label": "IA"
+          }
+        },
+        {
+          "id": "gen-main-15",
+          "type": "custom",
+          "position": {
+            "x": 547,
+            "y": 951
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPLL = T + IA"
+          }
+        },
+        {
+          "id": "gen-main-16",
+          "type": "custom",
+          "position": {
+            "x": 547,
+            "y": 1054
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "random",
+            "label": "R1"
+          }
+        },
+        {
+          "id": "gen-main-17",
+          "type": "custom",
+          "position": {
+            "x": 547,
+            "y": 1166
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "R1 <= 0,4"
+          }
+        },
+        {
+          "id": "gen-main-18",
+          "type": "custom",
+          "position": {
+            "x": 802,
+            "y": 1334
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NG = NG + 1"
+          }
+        },
+        {
+          "id": "gen-main-19",
+          "type": "custom",
+          "position": {
+            "x": 802,
+            "y": 1437
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NG <= N"
+          }
+        },
+        {
+          "id": "gen-main-20",
+          "type": "custom",
+          "position": {
+            "x": 948,
+            "y": 1605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "subroutine",
+            "label": "I = BuscarPuestoN()"
+          }
+        },
+        {
+          "id": "gen-main-21",
+          "type": "custom",
+          "position": {
+            "x": 948,
+            "y": 1733
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "STON[I] = STON[I] + (T - ITON[I])"
+          }
+        },
+        {
+          "id": "gen-main-22",
+          "type": "custom",
+          "position": {
+            "x": 948,
+            "y": 1836
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "preparation",
+            "label": "TA"
+          }
+        },
+        {
+          "id": "gen-main-23",
+          "type": "custom",
+          "position": {
+            "x": 948,
+            "y": 1964
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSG[I] = T + TA"
+          }
+        },
+        {
+          "id": "gen-main-24",
+          "type": "custom",
+          "position": {
+            "x": 631,
+            "y": 1605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NP > M"
+          }
+        },
+        {
+          "id": "gen-main-25",
+          "type": "custom",
+          "position": {
+            "x": 717,
+            "y": 1773
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NG = NG - 1"
+          }
+        },
+        {
+          "id": "gen-main-26",
+          "type": "custom",
+          "position": {
+            "x": 717,
+            "y": 1876
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "SGF = SGF + 1"
+          }
+        },
+        {
+          "id": "gen-main-27",
+          "type": "custom",
+          "position": {
+            "x": 255,
+            "y": 1334
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NP = NP + 1"
+          }
+        },
+        {
+          "id": "gen-main-28",
+          "type": "custom",
+          "position": {
+            "x": 255,
+            "y": 1437
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NP <= M"
+          }
+        },
+        {
+          "id": "gen-main-29",
+          "type": "custom",
+          "position": {
+            "x": 401,
+            "y": 1605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "subroutine",
+            "label": "I = BuscarPuestoM()"
+          }
+        },
+        {
+          "id": "gen-main-30",
+          "type": "custom",
+          "position": {
+            "x": 401,
+            "y": 1733
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "STOM[I] = STOM[I] + (T - ITOM[I])"
+          }
+        },
+        {
+          "id": "gen-main-31",
+          "type": "custom",
+          "position": {
+            "x": 401,
+            "y": 1836
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "preparation",
+            "label": "TA"
+          }
+        },
+        {
+          "id": "gen-main-32",
+          "type": "custom",
+          "position": {
+            "x": 401,
+            "y": 1964
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSP[I] = T + TA"
+          }
+        },
+        {
+          "id": "gen-main-33",
+          "type": "custom",
+          "position": {
+            "x": 84,
+            "y": 1605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NG > N"
+          }
+        },
+        {
+          "id": "gen-main-34",
+          "type": "custom",
+          "position": {
+            "x": 170,
+            "y": 1773
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NP = NP - 1"
+          }
+        },
+        {
+          "id": "gen-main-35",
+          "type": "custom",
+          "position": {
+            "x": 170,
+            "y": 1876
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "SPF = SPF + 1"
+          }
+        },
+        {
+          "id": "gen-main-36",
+          "type": "custom",
+          "position": {
+            "x": 411,
+            "y": 672
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C2",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-main-37",
+          "type": "custom",
+          "position": {
+            "x": -379,
+            "y": 552
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPLL > TPSP[IM]"
+          }
+        },
+        {
+          "id": "gen-main-38",
+          "type": "custom",
+          "position": {
+            "x": -208,
+            "y": 720
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "T = TPSP[IM]"
+          }
+        },
+        {
+          "id": "gen-main-39",
+          "type": "custom",
+          "position": {
+            "x": -208,
+            "y": 823
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NP = NP - 1"
+          }
+        },
+        {
+          "id": "gen-main-40",
+          "type": "custom",
+          "position": {
+            "x": -208,
+            "y": 926
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "NP >= M"
+          }
+        },
+        {
+          "id": "gen-main-41",
+          "type": "custom",
+          "position": {
+            "x": -104,
+            "y": 1094
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "preparation",
+            "label": "TA"
+          }
+        },
+        {
+          "id": "gen-main-42",
+          "type": "custom",
+          "position": {
+            "x": -104,
+            "y": 1222
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSP[IM] = T + TA"
+          }
+        },
+        {
+          "id": "gen-main-43",
+          "type": "custom",
+          "position": {
+            "x": -293,
+            "y": 1094
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "ITOM[IM] = T"
+          }
+        },
+        {
+          "id": "gen-main-44",
+          "type": "custom",
+          "position": {
+            "x": -293,
+            "y": 1197
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TPSP[IM] = HV"
+          }
+        },
+        {
+          "id": "gen-main-45",
+          "type": "custom",
+          "position": {
+            "x": -208,
+            "y": 1325
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "NTP = NTP + 1"
+          }
+        },
+        {
+          "id": "gen-main-46",
+          "type": "custom",
+          "position": {
+            "x": -490,
+            "y": 720
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C2",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-main-47",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 2067
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "T <= TF"
+          }
+        },
+        {
+          "id": "gen-main-48",
+          "type": "custom",
+          "position": {
+            "x": 84,
+            "y": 2235
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-main-49",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2235
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "PGF = (SGF * 100) / (NTG + SGF)\nPPF = (SPF * 100) / (NTP + SPF)"
+          }
+        },
+        {
+          "id": "gen-main-50",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2369
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "I",
+            "desde": "0",
+            "hasta": "N - 1"
+          }
+        },
+        {
+          "id": "gen-main-51",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2529
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "PTON[I] = (STON[I] * 100) / T"
+          }
+        },
+        {
+          "id": "gen-main-52",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2680
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "I",
+            "desde": "0",
+            "hasta": "M - 1"
+          }
+        },
+        {
+          "id": "gen-main-53",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2840
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "PTOM[I] = (STOM[I] * 100) / T"
+          }
+        },
+        {
+          "id": "gen-main-54",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 2991
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "document",
+            "label": "PGF, PPF, PTON, PTOM, NTG, NTP, N, M"
+          }
+        },
+        {
+          "id": "gen-main-55",
+          "type": "custom",
+          "position": {
+            "x": -186,
+            "y": 3129
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": ""
+          }
+        },
+        {
+          "id": "gen-main-56",
+          "type": "custom",
+          "position": {
+            "x": -169,
+            "y": 80
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-main-e1",
+          "source": "gen-main-1",
+          "target": "gen-main-2",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e2",
+          "source": "gen-main-5",
+          "target": "gen-main-6",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e3",
+          "source": "gen-main-8",
+          "target": "gen-main-9",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e4",
+          "source": "gen-main-7",
+          "sourceHandle": "yes",
+          "target": "gen-main-8",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e5",
+          "source": "gen-main-10",
+          "target": "gen-main-11",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e6",
+          "source": "gen-main-7",
+          "sourceHandle": "no",
+          "target": "gen-main-10",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e7",
+          "source": "gen-main-6",
+          "target": "gen-main-7",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e8",
+          "source": "gen-main-9",
+          "target": "gen-main-12",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e9",
+          "source": "gen-main-11",
+          "target": "gen-main-12",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e10",
+          "source": "gen-main-4",
+          "sourceHandle": "yes",
+          "target": "gen-main-5",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e11",
+          "source": "gen-main-13",
+          "target": "gen-main-14",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e12",
+          "source": "gen-main-14",
+          "target": "gen-main-15",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e13",
+          "source": "gen-main-15",
+          "target": "gen-main-16",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e14",
+          "source": "gen-main-20",
+          "target": "gen-main-21",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e15",
+          "source": "gen-main-21",
+          "target": "gen-main-22",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e16",
+          "source": "gen-main-22",
+          "target": "gen-main-23",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e17",
+          "source": "gen-main-19",
+          "sourceHandle": "yes",
+          "target": "gen-main-20",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e18",
+          "source": "gen-main-25",
+          "target": "gen-main-26",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e19",
+          "source": "gen-main-24",
+          "sourceHandle": "yes",
+          "target": "gen-main-25",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e20",
+          "source": "gen-main-19",
+          "sourceHandle": "no",
+          "target": "gen-main-24",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e21",
+          "source": "gen-main-18",
+          "target": "gen-main-19",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e22",
+          "source": "gen-main-17",
+          "sourceHandle": "yes",
+          "target": "gen-main-18",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e23",
+          "source": "gen-main-29",
+          "target": "gen-main-30",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e24",
+          "source": "gen-main-30",
+          "target": "gen-main-31",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e25",
+          "source": "gen-main-31",
+          "target": "gen-main-32",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e26",
+          "source": "gen-main-28",
+          "sourceHandle": "yes",
+          "target": "gen-main-29",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e27",
+          "source": "gen-main-34",
+          "target": "gen-main-35",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e28",
+          "source": "gen-main-33",
+          "sourceHandle": "yes",
+          "target": "gen-main-34",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e29",
+          "source": "gen-main-28",
+          "sourceHandle": "no",
+          "target": "gen-main-33",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e30",
+          "source": "gen-main-27",
+          "target": "gen-main-28",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e31",
+          "source": "gen-main-17",
+          "sourceHandle": "no",
+          "target": "gen-main-27",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e32",
+          "source": "gen-main-16",
+          "target": "gen-main-17",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e33",
+          "source": "gen-main-36",
+          "sourceHandle": "c-out",
+          "target": "gen-main-13",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e34",
+          "source": "gen-main-4",
+          "sourceHandle": "no",
+          "target": "gen-main-13",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e35",
+          "source": "gen-main-3",
+          "sourceHandle": "yes",
+          "target": "gen-main-4",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e36",
+          "source": "gen-main-38",
+          "target": "gen-main-39",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e37",
+          "source": "gen-main-41",
+          "target": "gen-main-42",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e38",
+          "source": "gen-main-40",
+          "sourceHandle": "yes",
+          "target": "gen-main-41",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e39",
+          "source": "gen-main-43",
+          "target": "gen-main-44",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e40",
+          "source": "gen-main-40",
+          "sourceHandle": "no",
+          "target": "gen-main-43",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e41",
+          "source": "gen-main-39",
+          "target": "gen-main-40",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e42",
+          "source": "gen-main-42",
+          "target": "gen-main-45",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e43",
+          "source": "gen-main-44",
+          "target": "gen-main-45",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e44",
+          "source": "gen-main-37",
+          "sourceHandle": "yes",
+          "target": "gen-main-38",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e45",
+          "source": "gen-main-37",
+          "sourceHandle": "no",
+          "target": "gen-main-46",
+          "targetHandle": "c-in",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e46",
+          "source": "gen-main-3",
+          "sourceHandle": "no",
+          "target": "gen-main-37",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e47",
+          "source": "gen-main-2",
+          "target": "gen-main-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e48",
+          "source": "gen-main-47",
+          "sourceHandle": "yes",
+          "target": "gen-main-48",
+          "targetHandle": "c-in",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e49",
+          "source": "gen-main-50",
+          "sourceHandle": "ciclo",
+          "target": "gen-main-51",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e50",
+          "source": "gen-main-51",
+          "target": "gen-main-50",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e51",
+          "source": "gen-main-49",
+          "target": "gen-main-50",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e52",
+          "source": "gen-main-52",
+          "sourceHandle": "ciclo",
+          "target": "gen-main-53",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e53",
+          "source": "gen-main-53",
+          "target": "gen-main-52",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e54",
+          "source": "gen-main-50",
+          "sourceHandle": "salida",
+          "target": "gen-main-52",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e55",
+          "source": "gen-main-52",
+          "sourceHandle": "salida",
+          "target": "gen-main-54",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e56",
+          "source": "gen-main-54",
+          "target": "gen-main-55",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e57",
+          "source": "gen-main-47",
+          "sourceHandle": "no",
+          "target": "gen-main-49",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e58",
+          "source": "gen-main-12",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e59",
+          "source": "gen-main-23",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e60",
+          "source": "gen-main-26",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e61",
+          "source": "gen-main-24",
+          "sourceHandle": "no",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e62",
+          "source": "gen-main-32",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e63",
+          "source": "gen-main-35",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e64",
+          "source": "gen-main-33",
+          "sourceHandle": "no",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e65",
+          "source": "gen-main-45",
+          "target": "gen-main-47",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e66",
+          "source": "gen-main-56",
+          "sourceHandle": "c-out",
+          "target": "gen-main-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-main-e67",
+          "source": "context-main",
+          "target": "gen-main-1",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "analisis_ap_IA",
+      "nombre": "IA",
+      "tipo": "fdp",
+      "nodes": [
+        {
+          "id": "anchor-analisis_ap_IA",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "preparation",
+            "label": "IA",
+            "anchorOf": "analisis_ap_IA"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_IA-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "random",
+            "label": "R2"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_IA-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "IA = 5 + 10 * R2"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_IA-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 343
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": ""
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-analisis_ap_IA-e1",
+          "source": "anchor-analisis_ap_IA",
+          "target": "gen-analisis_ap_IA-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-analisis_ap_IA-e2",
+          "source": "gen-analisis_ap_IA-1",
+          "target": "gen-analisis_ap_IA-2",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-analisis_ap_IA-e3",
+          "source": "gen-analisis_ap_IA-2",
+          "target": "gen-analisis_ap_IA-3",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "analisis_ap_TA",
+      "nombre": "TA",
+      "tipo": "fdp",
+      "nodes": [
+        {
+          "id": "anchor-analisis_ap_TA",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "preparation",
+            "label": "TA",
+            "anchorOf": "analisis_ap_TA"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_TA-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "random",
+            "label": "R3"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_TA-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 240
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "TA = 10 + 20 * R3"
+          }
+        },
+        {
+          "id": "gen-analisis_ap_TA-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 343
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": ""
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-analisis_ap_TA-e1",
+          "source": "anchor-analisis_ap_TA",
+          "target": "gen-analisis_ap_TA-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-analisis_ap_TA-e2",
+          "source": "gen-analisis_ap_TA-1",
+          "target": "gen-analisis_ap_TA-2",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-analisis_ap_TA-e3",
+          "source": "gen-analisis_ap_TA-2",
+          "target": "gen-analisis_ap_TA-3",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "subrutina-1",
+      "nombre": "MenorTPSG",
+      "tipo": "subrutina",
+      "firma": "MenorTPSG()",
+      "parametros": [],
+      "nodes": [
+        {
+          "id": "anchor-subrutina-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "subroutine",
+            "label": "MenorTPSG()",
+            "anchorOf": "subrutina-1"
+          }
+        },
+        {
+          "id": "gen-subrutina-1-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-1-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 231
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "J",
+            "desde": "0",
+            "hasta": "N - 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-1-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 391
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[I] > TPSG[J]"
+          }
+        },
+        {
+          "id": "gen-subrutina-1-4",
+          "type": "custom",
+          "position": {
+            "x": 119,
+            "y": 559
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-1-5",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 710
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": "I"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-subrutina-1-e1",
+          "source": "anchor-subrutina-1",
+          "target": "gen-subrutina-1-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e2",
+          "source": "gen-subrutina-1-3",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-1-4",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e3",
+          "source": "gen-subrutina-1-2",
+          "sourceHandle": "ciclo",
+          "target": "gen-subrutina-1-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e4",
+          "source": "gen-subrutina-1-4",
+          "target": "gen-subrutina-1-2",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e5",
+          "source": "gen-subrutina-1-3",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-1-2",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e6",
+          "source": "gen-subrutina-1-1",
+          "target": "gen-subrutina-1-2",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-1-e7",
+          "source": "gen-subrutina-1-2",
+          "sourceHandle": "salida",
+          "target": "gen-subrutina-1-5",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "subrutina-2",
+      "nombre": "MenorTPSP",
+      "tipo": "subrutina",
+      "firma": "MenorTPSP()",
+      "parametros": [],
+      "nodes": [
+        {
+          "id": "anchor-subrutina-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "subroutine",
+            "label": "MenorTPSP()",
+            "anchorOf": "subrutina-2"
+          }
+        },
+        {
+          "id": "gen-subrutina-2-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-2-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 231
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "J",
+            "desde": "0",
+            "hasta": "M - 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-2-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 391
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSP[I] > TPSP[J]"
+          }
+        },
+        {
+          "id": "gen-subrutina-2-4",
+          "type": "custom",
+          "position": {
+            "x": 119,
+            "y": 559
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-2-5",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 710
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": "I"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-subrutina-2-e1",
+          "source": "anchor-subrutina-2",
+          "target": "gen-subrutina-2-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e2",
+          "source": "gen-subrutina-2-3",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-2-4",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e3",
+          "source": "gen-subrutina-2-2",
+          "sourceHandle": "ciclo",
+          "target": "gen-subrutina-2-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e4",
+          "source": "gen-subrutina-2-4",
+          "target": "gen-subrutina-2-2",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e5",
+          "source": "gen-subrutina-2-3",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-2-2",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e6",
+          "source": "gen-subrutina-2-1",
+          "target": "gen-subrutina-2-2",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-2-e7",
+          "source": "gen-subrutina-2-2",
+          "sourceHandle": "salida",
+          "target": "gen-subrutina-2-5",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "subrutina-3",
+      "nombre": "BuscarPuestoN",
+      "tipo": "subrutina",
+      "firma": "BuscarPuestoN()",
+      "parametros": [],
+      "nodes": [
+        {
+          "id": "anchor-subrutina-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "subroutine",
+            "label": "BuscarPuestoN()",
+            "anchorOf": "subrutina-3"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 231
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "J = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 334
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[J] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-4",
+          "type": "custom",
+          "position": {
+            "x": 104,
+            "y": 502
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-5",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "J = J + 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-6",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 708
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[I] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-7",
+          "type": "custom",
+          "position": {
+            "x": -103,
+            "y": 876
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-8",
+          "type": "custom",
+          "position": {
+            "x": -155,
+            "y": 286
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-9",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 980
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "J",
+            "desde": "0",
+            "hasta": "N - 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-10",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 1140
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSG[J] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-11",
+          "type": "custom",
+          "position": {
+            "x": 119,
+            "y": 1308
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "STON[I] > STON[J]"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-12",
+          "type": "custom",
+          "position": {
+            "x": 238,
+            "y": 1476
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-3-13",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 1627
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": "I"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-subrutina-3-e1",
+          "source": "anchor-subrutina-3",
+          "target": "gen-subrutina-3-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e2",
+          "source": "gen-subrutina-3-1",
+          "target": "gen-subrutina-3-2",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e3",
+          "source": "gen-subrutina-3-3",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-3-4",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e4",
+          "source": "gen-subrutina-3-4",
+          "target": "gen-subrutina-3-5",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e5",
+          "source": "gen-subrutina-3-3",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-3-5",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e6",
+          "source": "gen-subrutina-3-6",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-3-7",
+          "targetHandle": "c-in",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e7",
+          "source": "gen-subrutina-3-5",
+          "target": "gen-subrutina-3-6",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e8",
+          "source": "gen-subrutina-3-8",
+          "sourceHandle": "c-out",
+          "target": "gen-subrutina-3-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e9",
+          "source": "gen-subrutina-3-2",
+          "target": "gen-subrutina-3-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e10",
+          "source": "gen-subrutina-3-11",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-3-12",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e11",
+          "source": "gen-subrutina-3-10",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-3-11",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e12",
+          "source": "gen-subrutina-3-9",
+          "sourceHandle": "ciclo",
+          "target": "gen-subrutina-3-10",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e13",
+          "source": "gen-subrutina-3-12",
+          "target": "gen-subrutina-3-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e14",
+          "source": "gen-subrutina-3-11",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-3-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e15",
+          "source": "gen-subrutina-3-10",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-3-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e16",
+          "source": "gen-subrutina-3-6",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-3-9",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-3-e17",
+          "source": "gen-subrutina-3-9",
+          "sourceHandle": "salida",
+          "target": "gen-subrutina-3-13",
+          "type": "smoothstep"
+        }
+      ]
+    },
+    {
+      "id": "subrutina-4",
+      "nombre": "BuscarPuestoM",
+      "tipo": "subrutina",
+      "firma": "BuscarPuestoM()",
+      "parametros": [],
+      "nodes": [
+        {
+          "id": "anchor-subrutina-4",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "deletable": false,
+          "data": {
+            "type": "subroutine",
+            "label": "BuscarPuestoM()",
+            "anchorOf": "subrutina-4"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-1",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 128
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-2",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 231
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "J = 0"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-3",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 334
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSP[J] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-4",
+          "type": "custom",
+          "position": {
+            "x": 104,
+            "y": 502
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-5",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 605
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "J = J + 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-6",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 708
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSP[I] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-7",
+          "type": "custom",
+          "position": {
+            "x": -103,
+            "y": 876
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-8",
+          "type": "custom",
+          "position": {
+            "x": -155,
+            "y": 286
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "connector",
+            "label": "C1",
+            "handleSide": "right"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-9",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 980
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "for",
+            "label": "J",
+            "desde": "0",
+            "hasta": "M - 1"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-10",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 1140
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "TPSP[J] == HV"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-11",
+          "type": "custom",
+          "position": {
+            "x": 119,
+            "y": 1308
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "decision",
+            "label": "STOM[I] > STOM[J]"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-12",
+          "type": "custom",
+          "position": {
+            "x": 238,
+            "y": 1476
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "process",
+            "label": "I = J"
+          }
+        },
+        {
+          "id": "gen-subrutina-4-13",
+          "type": "custom",
+          "position": {
+            "x": 0,
+            "y": 1627
+          },
+          "origin": [
+            0.5,
+            0
+          ],
+          "data": {
+            "type": "end",
+            "label": "I"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "gen-subrutina-4-e1",
+          "source": "anchor-subrutina-4",
+          "target": "gen-subrutina-4-1",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e2",
+          "source": "gen-subrutina-4-1",
+          "target": "gen-subrutina-4-2",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e3",
+          "source": "gen-subrutina-4-3",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-4-4",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e4",
+          "source": "gen-subrutina-4-4",
+          "target": "gen-subrutina-4-5",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e5",
+          "source": "gen-subrutina-4-3",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-4-5",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e6",
+          "source": "gen-subrutina-4-6",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-4-7",
+          "targetHandle": "c-in",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e7",
+          "source": "gen-subrutina-4-5",
+          "target": "gen-subrutina-4-6",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e8",
+          "source": "gen-subrutina-4-8",
+          "sourceHandle": "c-out",
+          "target": "gen-subrutina-4-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e9",
+          "source": "gen-subrutina-4-2",
+          "target": "gen-subrutina-4-3",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e10",
+          "source": "gen-subrutina-4-11",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-4-12",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e11",
+          "source": "gen-subrutina-4-10",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-4-11",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e12",
+          "source": "gen-subrutina-4-9",
+          "sourceHandle": "ciclo",
+          "target": "gen-subrutina-4-10",
+          "targetHandle": "input",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e13",
+          "source": "gen-subrutina-4-12",
+          "target": "gen-subrutina-4-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e14",
+          "source": "gen-subrutina-4-11",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-4-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e15",
+          "source": "gen-subrutina-4-10",
+          "sourceHandle": "no",
+          "target": "gen-subrutina-4-9",
+          "targetHandle": "vuelta",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e16",
+          "source": "gen-subrutina-4-6",
+          "sourceHandle": "yes",
+          "target": "gen-subrutina-4-9",
+          "targetHandle": "entrada",
+          "type": "smoothstep"
+        },
+        {
+          "id": "gen-subrutina-4-e17",
+          "source": "gen-subrutina-4-9",
+          "sourceHandle": "salida",
+          "target": "gen-subrutina-4-13",
+          "type": "smoothstep"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "nombre": "N",
+      "valorInicial": "2",
+      "origen": "control",
+      "descripcion": "Especialistas en gatos",
+      "esVector": false
+    },
+    {
+      "nombre": "M",
+      "valorInicial": "2",
+      "origen": "control",
+      "descripcion": "Especialistas en perros",
+      "esVector": false
+    },
+    {
+      "nombre": "NG",
+      "valorInicial": "0",
+      "origen": "estado",
+      "descripcion": "Gatos",
+      "esVector": false
+    },
+    {
+      "nombre": "NP",
+      "valorInicial": "0",
+      "origen": "estado",
+      "descripcion": "Perros",
+      "esVector": false
+    },
+    {
+      "nombre": "PGF",
+      "valorInicial": "0",
+      "origen": "resultado",
+      "descripcion": "Porcentaje de gatos que se fueron / ingresaron",
+      "esVector": false
+    },
+    {
+      "nombre": "PPF",
+      "valorInicial": "0",
+      "origen": "resultado",
+      "descripcion": "Porcentaje de perros que se fueron / ingresaron",
+      "esVector": false
+    },
+    {
+      "nombre": "PTON",
+      "valorInicial": "0",
+      "origen": "resultado",
+      "descripcion": "Porcentaje de tiempo ocioso de cada puesto de gatos",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "N"
+      }
+    },
+    {
+      "nombre": "PTOM",
+      "valorInicial": "0",
+      "origen": "resultado",
+      "descripcion": "Porcentaje de tiempo ocioso de cada puesto de perros",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "M"
+      }
+    },
+    {
+      "nombre": "TPLL",
+      "valorInicial": "0",
+      "origen": "futuro",
+      "descripcion": "Tiempo del próximo evento \"llegada\"",
+      "esVector": false
+    },
+    {
+      "nombre": "TPSG",
+      "valorInicial": "99999999",
+      "origen": "futuro",
+      "descripcion": "Tiempo del próximo evento \"salidaG\"",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "N"
+      }
+    },
+    {
+      "nombre": "TPSP",
+      "valorInicial": "99999999",
+      "origen": "futuro",
+      "descripcion": "Tiempo del próximo evento \"salidaP\"",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "M"
+      }
+    },
+    {
+      "nombre": "T",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Reloj de la simulación",
+      "esVector": false
+    },
+    {
+      "nombre": "TF",
+      "valorInicial": "50000",
+      "origen": "generada",
+      "descripcion": "Tiempo final de la simulación",
+      "esVector": false
+    },
+    {
+      "nombre": "HV",
+      "valorInicial": "99999999",
+      "origen": "generada",
+      "descripcion": "Valor alto: tiempo de un evento que no está programado",
+      "esVector": false
+    },
+    {
+      "nombre": "IN",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Puesto de gatos con la próxima salida",
+      "esVector": false
+    },
+    {
+      "nombre": "IM",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Puesto de perros con la próxima salida",
+      "esVector": false
+    },
+    {
+      "nombre": "I",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Puesto elegido para atender (y índice de los resultados)",
+      "esVector": false
+    },
+    {
+      "nombre": "STON",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Sumatoria del tiempo ocioso de cada puesto de gatos",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "N"
+      }
+    },
+    {
+      "nombre": "STOM",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Sumatoria del tiempo ocioso de cada puesto de perros",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "M"
+      }
+    },
+    {
+      "nombre": "ITON",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Inicio del tiempo ocioso de cada puesto de gatos",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "N"
+      }
+    },
+    {
+      "nombre": "ITOM",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Inicio del tiempo ocioso de cada puesto de perros",
+      "esVector": true,
+      "dimension": {
+        "tipo": "variable",
+        "variableControl": "M"
+      }
+    },
+    {
+      "nombre": "NTG",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Total de gatos atendidos",
+      "esVector": false
+    },
+    {
+      "nombre": "NTP",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Total de perros atendidos",
+      "esVector": false
+    },
+    {
+      "nombre": "SGF",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Gatos que se fueron sin atender",
+      "esVector": false
+    },
+    {
+      "nombre": "SPF",
+      "valorInicial": "0",
+      "origen": "generada",
+      "descripcion": "Perros que se fueron sin atender",
+      "esVector": false
+    },
+    {
+      "nombre": "R1",
+      "valorInicial": "",
+      "origen": "random"
+    },
+    {
+      "nombre": "R2",
+      "valorInicial": "",
+      "origen": "random"
+    },
+    {
+      "nombre": "R3",
+      "valorInicial": "",
+      "origen": "random"
+    }
+  ]
+}

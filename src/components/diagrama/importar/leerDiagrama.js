@@ -21,6 +21,10 @@
 // Las pestañas de las variables de datos salen del Análisis Previo, así
 // que las del archivo se ubican por NOMBRE: si el archivo tiene una que el
 // Análisis Previo actual no tiene, no se importa (con un aviso).
+//
+// analisisDelArchivo(texto) (15/12): el Análisis Previo que trae el
+// archivo, para que el editor lo cargue si no hay uno (o si el usuario lo
+// elige en lugar del actual).
 // ===========================================================================
 
 import { FORMATO_JSON, VERSION_JSON } from "../exportar/json.js";
@@ -87,6 +91,41 @@ function conAncla({ nodes, edges }, pagina) {
         edges: edges.map((e) => ({ ...e, source: id(e.source), target: id(e.target) })),
     };
 }
+
+/*
+ * Análisis Previo que trae el archivo (Exportar lo guarda desde el 25/11),
+ * o null si no trae uno o no tiene la forma de un Análisis Previo. El
+ * editor decide si lo usa (ver importar en Diagrama.jsx): las pestañas de
+ * datos y la tabla se ubican con el análisis elegido.
+ */
+export function analisisDelArchivo(texto) {
+    let json;
+
+    try {
+        json = JSON.parse(texto);
+    } catch {
+        return null;
+    }
+
+    const a = json?.analisisPrevio;
+    const v = a?.variables;
+
+    const tieneForma =
+        a &&
+        typeof a === "object" &&
+        v &&
+        ["datos", "control", "estado", "resultado"].every((grupo) => esLista(v[grupo])) &&
+        a.eventos &&
+        typeof a.eventos === "object";
+
+    return tieneForma ? a : null;
+}
+
+// Dos análisis iguales (el del archivo y el cargado)
+export const mismoAnalisis = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+// Hay un Análisis Previo cargado (Modo Libre guarda uno vacío, sin metodología)
+export const hayAnalisis = (a) => Boolean(a?.metodologia);
 
 export function leerDiagrama(texto, { funciones = [], tiposDeFlecha = [] } = {}) {
     let json;
@@ -219,4 +258,4 @@ export function tablaDelArchivo(tabla, analisis) {
             .filter((v) => esImportada(v) && !quedan.has(v.nombre.trim()))
             .map((v) => v.nombre),
     };
-}
+}

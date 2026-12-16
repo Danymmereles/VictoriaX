@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useTheme from "../hooks/useTheme";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { cargarAnalisis } from "@/lib/analisisPrevioStorage";
+import { cargarAnalisis, guardarAnalisis } from "@/lib/analisisPrevioStorage";
 
 import {
     ReactFlow,
@@ -64,7 +64,13 @@ import {
     variablesRandom,
 } from "../components/diagrama/variables.js";
 // Importar un diagrama guardado (JSON de Exportar)
-import { leerDiagrama, tablaDelArchivo } from "../components/diagrama/importar/leerDiagrama.js";
+import {
+    analisisDelArchivo,
+    hayAnalisis,
+    leerDiagrama,
+    mismoAnalisis,
+    tablaDelArchivo,
+} from "../components/diagrama/importar/leerDiagrama.js";
 import { EDGE_TYPES } from "../components/diagrama/EdgeTypeSelector.jsx";
 import CustomNode from "../components/diagrama/CustomNode.jsx";
 // Flechas editables (quiebres, tramos y curvas, como en Lucidchart)
@@ -153,8 +159,9 @@ const preventContextMenu = (event) => {
 function Flow({ active = true, onRun, revisionRef }) {
 
     // Análisis Previo (se guarda en cada cambio, por eso está
-    // al día al "Pasar a Diagramar")
-    const [analisis] = useState(cargarAnalisis);
+    // al día al "Pasar a Diagramar"). Importar lo puede reemplazar por
+    // el que trae el archivo (15/12).
+    const [analisis, setAnalisis] = useState(cargarAnalisis);
 
     // Variables de datos = funciones de probabilidad: cada una
     // tiene su página (no van en la tabla de valores iniciales)
@@ -538,13 +545,31 @@ function Flow({ active = true, onRun, revisionRef }) {
 
 
     // Botón Importar: reemplaza todo el diagrama por el de un JSON
-    // exportado. Las pestañas de datos salen del Análisis Previo actual
-    // (las del archivo se ubican por nombre) y la tabla también se
-    // sincroniza con él. Ver importar/leerDiagrama.js.
+    // exportado. Las pestañas de datos salen del Análisis Previo (las del
+    // archivo se ubican por nombre) y la tabla también se sincroniza con
+    // él. Ver importar/leerDiagrama.js.
+    // Análisis Previo (15/12): si el archivo trae uno y no hay ninguno
+    // cargado, se usa el del archivo; si hay otro distinto, se pregunta.
+    // El elegido queda guardado, así también lo ve el Modo Libre.
     const importar = useCallback(
         async (texto) => {
+            const delArchivo = analisisDelArchivo(texto);
+            let elegido = analisis;
+
+            if (delArchivo && !mismoAnalisis(delArchivo, analisis)) {
+                const usarElDelArchivo =
+                    !hayAnalisis(analisis) ||
+                    window.confirm(
+                        "El archivo trae su propio Análisis Previo, distinto del que está cargado. ¿Usar el del archivo? (Cancelar: importar con el Análisis Previo actual)"
+                    );
+
+                if (usarElDelArchivo) elegido = delArchivo;
+            }
+
+            const cambiaAnalisis = elegido !== analisis;
+
             const leido = leerDiagrama(texto, {
-                funciones,
+                funciones: cambiaAnalisis ? funcionesDeDatos(elegido) : funciones,
                 tiposDeFlecha: EDGE_TYPES.map((t) => t.type),
             });
 
@@ -567,7 +592,13 @@ function Flow({ active = true, onRun, revisionRef }) {
 
             // Variables del Análisis Previo: mandan las del análisis actual
             // (con el valor inicial del archivo)
-            const { variables: nuevasVariables, fuera } = tablaDelArchivo(tabla, analisis);
+            const { variables: nuevasVariables, fuera } = tablaDelArchivo(tabla, elegido);
+
+            if (cambiaAnalisis) {
+                setAnalisis(elegido);
+                guardarAnalisis(elegido);
+                avisos.unshift("Se cargó el Análisis Previo del archivo.");
+            }
 
             if (fuera.length > 0) {
                 avisos.push(
@@ -970,4 +1001,4 @@ export default function Diagrama() {
 
         </main>
     );
-}
+}
